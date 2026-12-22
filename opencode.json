@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "DESIGN.md"
+  ],
+  "mcp": {
+    "servers": {
+      "firebase": {
+        "type": "local",
+        "protocol": "legacy",
+        "timeout": {
+          "startup": 90000,
+          "catalog": 60000
+        },
+        "command": [
+          "firebase.cmd",
+          "mcp"
+        ]
+      }
+    }
+  }
+}

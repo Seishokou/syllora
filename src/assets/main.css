@@ -1,0 +1,300 @@
+@import './base.css';
+
+#app {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+/* Matrix-grid background behind the app. The campus photo layers live in
+   WallpaperBackground.vue inside #app and crossfade above this fallback. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--matrix-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--matrix-grid) 1px, transparent 1px),
+    radial-gradient(circle at 78% 12%, var(--matrix-glow), transparent 42%);
+  background-size: 44px 44px, 44px 44px, 100% 100%;
+  background-attachment: scroll;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { background-attachment: scroll; }
+}
+
+/* ---------- Route transitions ---------- */
+/* Top-level AppShell/auth swap (App.vue). Child pages inside AppShell use the
+   directional page-* transitions below. */
+.route-enter-active {
+  transition: opacity 240ms var(--ease), transform 240ms var(--ease);
+}
+.route-leave-active {
+  transition: opacity 120ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.route-enter-from { opacity: 0; transform: translateY(6px); }
+.route-leave-to { opacity: 0; }
+
+/* Child page glide inside AppShell. Direction follows sidebar order; same-route
+   changes and query-only updates do not trigger this transition. */
+.page-forward-enter-active,
+.page-back-enter-active,
+.page-fade-enter-active {
+  transition: opacity var(--dur-view) var(--ease-glide), transform var(--dur-view) var(--ease-glide);
+}
+.page-forward-leave-active,
+.page-back-leave-active,
+.page-fade-leave-active {
+  transition: opacity 60ms cubic-bezier(0.4, 0, 0.2, 1), transform 60ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.page-forward-enter-from { opacity: 0; transform: translate3d(16px, 0, 0); }
+.page-forward-leave-to { opacity: 0; transform: translate3d(-10px, 0, 0); }
+.page-back-enter-from { opacity: 0; transform: translate3d(-16px, 0, 0); }
+.page-back-leave-to { opacity: 0; transform: translate3d(10px, 0, 0); }
+.page-fade-enter-from { opacity: 0; transform: translate3d(0, 8px, 0); }
+.page-fade-leave-to { opacity: 0; }
+
+/* Staggered entrance for a page's top-level sections. Duration + max delay
+   stays inside --dur-view so the cascade never outlives the page transition. */
+.page-forward-enter-active > *,
+.page-back-enter-active > *,
+.page-fade-enter-active > * {
+  animation: page-section-in 130ms var(--ease-glide) both;
+}
+.page-forward-enter-active > :nth-child(2),
+.page-back-enter-active > :nth-child(2),
+.page-fade-enter-active > :nth-child(2) { animation-delay: var(--stagger-step); }
+.page-forward-enter-active > :nth-child(3),
+.page-back-enter-active > :nth-child(3),
+.page-fade-enter-active > :nth-child(3) { animation-delay: calc(var(--stagger-step) * 2); }
+.page-forward-enter-active > :nth-child(4),
+.page-back-enter-active > :nth-child(4),
+.page-fade-enter-active > :nth-child(4) { animation-delay: calc(var(--stagger-step) * 3); }
+.page-forward-enter-active > :nth-child(5),
+.page-back-enter-active > :nth-child(5),
+.page-fade-enter-active > :nth-child(5) { animation-delay: calc(var(--stagger-step) * 4); }
+@keyframes page-section-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Auth pages: subtle card zoom */
+.auth-page-enter-active { transition: opacity 240ms var(--ease), transform 240ms var(--ease); }
+.auth-page-leave-active { transition: opacity 120ms cubic-bezier(0.4, 0, 0.2, 1); }
+.auth-page-enter-from { opacity: 0; transform: scale(0.98); }
+.auth-page-leave-to { opacity: 0; }
+
+/* ---------- Tab panel transitions ---------- */
+/* Direction comes from useTabMotion() via .tabs--next / .tabs--prev on the
+   tab root or stage. Inactive panels are unmounted by Reka or v-if, so only
+   the arriving panel animates. */
+.tabs--next > .tabs__content[data-state='active'],
+.tabs--next > .motion-tab-panel {
+  animation: tab-panel-next var(--dur-panel) var(--ease-glide) both;
+}
+.tabs--prev > .tabs__content[data-state='active'],
+.tabs--prev > .motion-tab-panel {
+  animation: tab-panel-prev var(--dur-panel) var(--ease-glide) both;
+}
+@keyframes tab-panel-next {
+  from { opacity: 0; transform: translate3d(10px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tab-panel-prev {
+  from { opacity: 0; transform: translate3d(-10px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Windows-style flyout ----------
+   Slides down into place when opened and back up when dismissed, with a fade.
+   Direct Entrance cubic-bezier(0,0,0,1) 250ms; Direct Exit 167ms with an
+   83ms linear fade. */
+.flyout-enter-active {
+  transition: opacity 167ms cubic-bezier(0, 0, 0, 1), transform 250ms cubic-bezier(0, 0, 0, 1);
+}
+.flyout-leave-active {
+  transition: opacity 83ms linear, transform 167ms cubic-bezier(0, 0, 0, 1);
+}
+.flyout-enter-from {
+  opacity: 0;
+  transform: translateY(-14px);
+}
+.flyout-leave-to {
+  opacity: 0;
+  transform: translateY(-14px);
+}
+
+/* ---------- Modal & command palette transitions ---------- */
+.modal-enter-active,
+.modal-leave-active { transition: opacity 200ms var(--ease); }
+.modal-enter-from,
+.modal-leave-to { opacity: 0; }
+.modal-enter-active .modal,
+.modal-leave-active .modal { transition: transform 240ms var(--ease-glide), opacity 240ms var(--ease); }
+.modal-enter-from .modal { transform: scale(0.96); opacity: 0; }
+.modal-leave-to .modal { transform: scale(0.98); opacity: 0; }
+
+.palette-enter-active,
+.palette-leave-active { transition: opacity 200ms var(--ease); }
+.palette-enter-from,
+.palette-leave-to { opacity: 0; }
+.palette-enter-active .palette,
+.palette-leave-active .palette {
+  transition: transform var(--dur-component) var(--ease-glide), opacity var(--dur-component) var(--ease-glide);
+}
+.palette-enter-from .palette { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.98); }
+.palette-leave-to .palette { opacity: 0; transform: translate3d(0, -4px, 0) scale(0.99); }
+
+/* ---------- Tabs & FLIP-style indicators ---------- */
+.tabs__list {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+}
+.tabs__trigger {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  transition: color var(--dur-micro) var(--ease), transform var(--dur-press) var(--ease-press);
+}
+.tabs__trigger:hover { color: var(--color-text); }
+.tabs__trigger[data-state='active'] { color: var(--color-accent-text); font-weight: 500; }
+
+.motion-indicator-host { position: relative; }
+.motion-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+.motion-indicator.is-ready {
+  transition:
+    transform var(--dur-indicator) var(--ease-glide),
+    width var(--dur-indicator) var(--ease-glide),
+    height var(--dur-indicator) var(--ease-glide),
+    opacity 160ms linear;
+}
+.motion-indicator--underline {
+  top: auto;
+  bottom: 0;
+  z-index: 2;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+.motion-indicator--sidebar {
+  z-index: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+}
+.motion-indicator--sidebar::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+.motion-indicator--thumb {
+  z-index: 0;
+  border-radius: var(--indicator-radius, var(--radius-sm));
+  background: var(--indicator-bg, var(--color-surface-hover));
+  box-shadow: var(--indicator-shadow, none);
+}
+.motion-indicator-host[data-indicator-variant='sidebar'] > :not(.motion-indicator) {
+  position: relative;
+  z-index: 1;
+}
+.motion-indicator-host[data-indicator-variant='sidebar'] > .motion-indicator {
+  z-index: 0;
+}
+.segments { --indicator-bg: var(--color-surface-hover); }
+.density {
+  --indicator-bg: var(--color-surface);
+  --indicator-radius: var(--radius-pill);
+  --indicator-shadow: var(--shadow-sm);
+}
+.segment,
+.density__btn {
+  position: relative;
+  z-index: 1;
+  transition:
+    color var(--dur-micro) var(--ease),
+    background-color var(--dur-micro) var(--ease),
+    border-color var(--dur-micro) var(--ease),
+    transform var(--dur-press) var(--ease-press);
+}
+
+/* ---------- Interaction feedback: press + radial ripple ---------- */
+:is(.nav-item, .tab, .tabs__trigger, .segment, .density__btn, .quick__item, .palette__item, .term-chip, .role-pill, .menu-item, .icon-btn) {
+  transition:
+    background-color var(--dur-micro) var(--ease),
+    color var(--dur-micro) var(--ease),
+    border-color var(--dur-micro) var(--ease),
+    transform var(--dur-press) var(--ease-press);
+}
+:is(.nav-item, .tab, .palette__item, .term-chip, .role-pill, .menu-item, .icon-btn, .tabs__trigger, .segment, .density__btn):active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+}
+:is(.nav-item, .quick__item):active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+:is(.btn, .nav-item, .tab, .tabs__trigger, .segment, .density__btn, .quick__item, .palette__item, .term-chip, .role-pill, .menu-item, .icon-btn) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ripple-ink {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0);
+  animation: ripple-ink 520ms var(--ease-glide) forwards;
+}
+@keyframes ripple-ink {
+  0% { transform: scale(0); opacity: 0.24; }
+  70% { opacity: 0.14; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+/* ---------- List transitions ---------- */
+.list-enter-active,
+.list-leave-active { transition: opacity 180ms var(--ease), transform 180ms var(--ease); }
+.list-enter-from,
+.list-leave-to { opacity: 0; transform: translateY(4px); }
+.list-leave-active { position: absolute; }
+/* Subtle stagger, capped at 6 items so long lists stay fast */
+.list-enter-active:nth-child(1) { transition-delay: 0ms; }
+.list-enter-active:nth-child(2) { transition-delay: 40ms; }
+.list-enter-active:nth-child(3) { transition-delay: 80ms; }
+.list-enter-active:nth-child(4) { transition-delay: 120ms; }
+.list-enter-active:nth-child(5) { transition-delay: 160ms; }
+.list-enter-active:nth-child(6) { transition-delay: 200ms; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.75); }
+}

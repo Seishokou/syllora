@@ -1,0 +1,127 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    function role() {
+      return signedIn() && request.auth.token.role is string ? request.auth.token.role : 'none';
+    }
+
+    function isAdminEmail() {
+      return signedIn() &&
+        (request.auth.token.email == 'clericnajarro@g.cjc.edu.ph' ||
+         request.auth.token.email == 'admin@syllora.app');
+    }
+
+    function userRole(uid) {
+      let snap = get(/databases/$(database)/documents/users/$(uid));
+      return snap.exists ? snap.data.role : 'none';
+    }
+
+    function isAdmin() { return signedIn() && (isAdminEmail() || role() == 'admin' || userRole(request.auth.uid) == 'admin'); }
+    function isFaculty() { return signedIn() && (role() == 'faculty' || isAdmin() || userRole(request.auth.uid) == 'faculty'); }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isFaculty();
+      // Self-signup may only create a student profile for its own uid; an
+      // administrator email keeps its bootstrap admin role.
+      allow create: if isOwner(uid) &&
+        request.resource.data.uid == uid &&
+        request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+        (request.resource.data.role == 'student' || (isAdminEmail() && request.resource.data.role == 'admin'));
+      // Owners may edit only safe profile fields; role changes stay admin-only.
+      allow update: if isAdmin() ||
+        (isOwner(uid) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'avatarUrl', 'updatedAt']));
+      allow delete: if isAdmin();
+    }
+
+    match /curriculumVersions/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /courses/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /prerequisites/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /students/{studentId} {
+      allow read: if isFaculty() || (signedIn() && resource.data.userUid == request.auth.uid);
+      allow write: if isAdmin();
+
+      match /grades/{courseCode} {
+        // Grade writes must go through Cloud Functions to keep audit logs immutable.
+        allow read: if isFaculty() || (signedIn() && get(/databases/$(database)/documents/students/$(studentId)).data.userUid == request.auth.uid);
+        allow write: if false;
+      }
+    }
+
+    match /enrollmentPlans/{planId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() &&
+        request.resource.data.studentId is string &&
+        request.resource.data.status in ['DRAFT', 'APPROVED'] &&
+        request.resource.data.totalUnits is number;
+      allow update: if isAdmin() &&
+        request.resource.data.studentId == resource.data.studentId &&
+        request.resource.data.status in ['DRAFT', 'APPROVED'] &&
+        request.resource.data.totalUnits is number;
+      allow delete: if isAdmin() && resource.data.status == 'DRAFT';
+    }
+
+    // Professor-managed retake, advance, requested-to-open, and tutorial review lists.
+    match /academicReviewLists/{listId} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin() &&
+        request.resource.data.courseId is string &&
+        request.resource.data.courseCode is string &&
+        request.resource.data.curriculumVersionId is string &&
+        request.resource.data.type in ['retake', 'advance', 'requested'] &&
+        request.resource.data.status in ['DRAFT', 'APPROVED', 'SCHEDULED', 'CLOSED'] &&
+        request.resource.data.termSemester in [1, 2, 3] &&
+        request.resource.data.tutorialGroup is bool &&
+        request.resource.data.students is list;
+    }
+
+    // Legacy signature petitions are archived read-only for administrators.
+    match /petitionThreads/{threadId} {
+      allow read: if isAdmin();
+      allow write: if false;
+
+      match /comments/{commentId} {
+        allow read: if isAdmin();
+        allow write: if false;
+      }
+    }
+
+    match /petitionComments/{commentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /advisorSessions/{uid}/messages/{messageId} {
+      allow read: if isOwner(uid) || isFaculty();
+      allow create: if isOwner(uid);
+      allow update, delete: if false;
+    }
+
+    match /settings/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /auditLogs/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.action is string;
+      allow update, delete: if false; // append-only
+    }
+  }
+}

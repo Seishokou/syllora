@@ -1,0 +1,4 @@
+{
+  "recommendations": ["vue.volar", "sst-dev.opencode"],
+  "unwantedRecommendations": ["octref.vetur"]
+}

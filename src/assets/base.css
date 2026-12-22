@@ -1,0 +1,427 @@
+/* ==========================================================================
+   SYLLORA — Design tokens & base styles
+   Light (default) + Dark "Deep Matte Obsidian" theme. Keep hex values here only.
+   Theme is controlled by `data-theme` on <html> (set by useTheme()).
+   ========================================================================== */
+
+:root {
+  /* Light surfaces (warm off-whites — pure white proved too bright) */
+  --color-bg-deep: #e6e1d5;
+  --color-surface: #f6f3ec;
+  --color-surface-2: #ece7db;
+  --color-surface-muted: #e0dacb;
+  --color-surface-hover: #d6cfbd;
+
+  /* Light accents -- accent = fills; accent-text = text/links (higher contrast) */
+  --color-accent: #a8660a;
+  --color-accent-text: #8a5506;
+  --color-accent-soft: rgba(168, 102, 10, 0.12);
+  --color-accent-strong: #8f5408;
+  --color-on-accent: #ffffff;
+  --color-danger: #b8320e;
+  --color-danger-soft: rgba(184, 50, 14, 0.1);
+  --color-on-danger: #ffffff;
+  --color-success: #116334;
+  --color-success-soft: rgba(17, 99, 52, 0.1);
+  --color-warning: #8a5506;
+  --color-info: #2f78b5;
+
+  /* Cor Jesu brand red (sampled from logo: #E00000) */
+  --color-brand: #e00000;
+  --color-on-brand: #ffffff;
+  --wallpaper-overlay: rgba(230, 225, 213, 0.68);
+  --brand-panel-bg: rgba(246, 243, 236, 0.88);
+  /* Windows-style acrylic flyout surface */
+  --color-flyout-bg: rgba(246, 243, 236, 0.92);
+  /* Login page only: clearer building + see-through left panel */
+  --login-wallpaper-overlay: rgba(246, 243, 236, 0.34);
+  --login-panel-bg: linear-gradient(90deg, rgba(246, 243, 236, 0.58), rgba(246, 243, 236, 0.08));
+  --login-text-shadow: 0 1px 3px rgba(246, 243, 236, 0.75);
+  /* Reusable login animation tokens (entrance / micro-interaction / error) */
+  --login-ease-enter: 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  --login-ease-fast: 180ms ease;
+  --login-ease-shake: 400ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  --login-focus-label: #fbbf24;
+  /* Boot intro (CJC video) */
+  --boot-bg: #090d16;
+  --boot-gold-bright: #fbbf24;
+  --boot-gold-light: #fde68a;
+  --boot-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --boot-exit-duration: 600ms;
+
+  /* Header (light theme = Cor Jesu red) */
+  --color-topbar-bg: var(--color-brand);
+  --color-topbar-text: #ffffff;
+  --color-topbar-muted: #ffffff;
+  --color-topbar-subtle: #ffffff;
+  --color-topbar-border: rgba(255, 255, 255, 0.4);
+  --color-topbar-border-strong: rgba(255, 255, 255, 0.75);
+  --color-topbar-surface: rgba(0, 0, 0, 0.18);
+  --color-topbar-hover: rgba(0, 0, 0, 0.28);
+  --color-topbar-accent: #ffffff;
+  --color-topbar-soft: rgba(255, 255, 255, 0.18);
+
+  /* Light text -- darker values for clarity over the wallpaper and cards */
+  --color-text: #1f2d3d;
+  --color-text-muted: #3f4d5c;
+  --color-text-subtle: #526170;
+  --color-heading: #141b24;
+
+  /* Light borders */
+  --color-border: rgba(20, 30, 45, 0.1);
+  --color-border-strong: rgba(20, 30, 45, 0.5);
+
+  /* Light elevation */
+  --shadow-sm: 0 1px 2px rgba(20, 30, 45, 0.08);
+  --shadow-md: 0 4px 12px rgba(20, 30, 45, 0.1);
+  --shadow-lg: 0 16px 40px rgba(20, 30, 45, 0.14);
+
+  /* Matrix background (decorative) */
+  --matrix-grid: rgba(20, 30, 45, 0.05);
+  --matrix-glow: rgba(168, 102, 10, 0.06);
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --rail-expanded: 260px;
+  --rail-collapsed: 64px;
+  --topbar-height: 64px;
+  --section-gap: 48px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --dur-micro: 150ms;
+  --dur-press: 90ms;
+  --dur-component: 220ms;
+  --dur-indicator: 220ms;
+  --dur-panel: 170ms;
+  --dur-view: 220ms;
+  --stagger-step: 16ms;
+  --dur-page: 300ms;
+  --dur-wallpaper: 420ms;
+  --dur-wallpaper-toggle: 240ms;
+
+  /* Typography */
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+
+/* Dark "Deep Matte Obsidian" theme */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg-deep: #0e1216;
+  --color-surface: #181e24;
+  --color-surface-2: #1e252c;
+  --color-surface-muted: #242c34;
+  --color-surface-hover: #2b3540;
+
+  --color-accent: #f5a623;
+  --color-accent-text: #f5a623;
+  --color-accent-soft: rgba(245, 166, 35, 0.18);
+  --color-accent-strong: #d98e15;
+  --color-on-accent: #0e1216;
+  --color-danger: #ff7854;
+  --color-danger-soft: rgba(255, 120, 84, 0.12);
+  --color-on-danger: #0e1216;
+  --color-success: #2ecc71;
+  --color-success-soft: rgba(46, 204, 113, 0.18);
+  --color-warning: #b7791f;
+  --color-info: #5aa9e6;
+
+  /* Cor Jesu brand red — brighter for dark surfaces */
+  --color-brand: #ff4d4d;
+  --color-on-brand: #0e1216;
+  --wallpaper-overlay: rgba(14, 18, 22, 0.6);
+  --brand-panel-bg: rgba(14, 18, 22, 0.84);
+  --color-flyout-bg: rgba(30, 37, 44, 0.88);
+  --login-wallpaper-overlay: rgba(14, 18, 22, 0.32);
+  --login-panel-bg: linear-gradient(90deg, rgba(14, 18, 22, 0.72), rgba(14, 18, 22, 0.08));
+  --login-text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+
+  /* Header (dark theme = original dark surface) */
+  --color-topbar-bg: rgba(24, 30, 36, 0.86);
+  --color-topbar-text: var(--color-text);
+  --color-topbar-muted: var(--color-text-muted);
+  --color-topbar-subtle: var(--color-text-subtle);
+  --color-topbar-border: var(--color-border);
+  --color-topbar-border-strong: var(--color-border-strong);
+  --color-topbar-surface: var(--color-bg-deep);
+  --color-topbar-hover: var(--color-surface-muted);
+  --color-topbar-accent: var(--color-accent-text);
+  --color-topbar-soft: var(--color-accent-soft);
+
+  --color-text: #e6eaf0;
+  --color-text-muted: #9aa3ad;
+  --color-text-subtle: #7a8390;
+  --color-heading: #ffffff;
+
+  --color-border: rgba(230, 235, 240, 0.1);
+  --color-border-strong: rgba(230, 235, 240, 0.48);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+
+  --matrix-grid: rgba(230, 235, 240, 0.028);
+  --matrix-glow: rgba(245, 166, 35, 0.05);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  color-scheme: light dark;
+  /* No I-beam anywhere except real text fields (see .input rule below). */
+  cursor: default;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-bg-deep);
+  /* Keep ordinary text on the arrow cursor; `auto` shows the I-beam ("typing
+     line") over text, which looks editable when it is not. Real text fields
+     opt back in with `cursor: text` below. */
+  cursor: default;
+  /* Crossfade colors when the theme changes; the global reduced-motion rule
+     turns this off automatically. */
+  transition: background-color var(--dur-page) var(--ease), color var(--dur-page) var(--ease);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Hide the insertion caret on ordinary page text. Real editable fields opt
+   back in below, so search boxes, textareas, and login fields keep a caret. */
+html,
+body {
+  caret-color: transparent;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-heading);
+}
+
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.25rem; }
+h4 { font-size: 1rem; }
+
+p { color: var(--color-text); }
+
+a {
+  color: var(--color-accent-text);
+  text-decoration: none;
+  transition: color var(--dur-micro) var(--ease);
+}
+a:hover { text-decoration: underline; }
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button { cursor: pointer; }
+a[href] { cursor: pointer; }
+/* Controls should never show a text caret or get their label text selected. */
+button, label { user-select: none; -webkit-user-select: none; }
+
+ul,
+ol { list-style: none; }
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-heading);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-bg-deep);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--color-text-subtle); }
+
+/* ---------- Shared component primitives ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: background-color var(--dur-micro) var(--ease),
+    border-color var(--dur-micro) var(--ease), color var(--dur-micro) var(--ease),
+    transform var(--dur-press) var(--ease-press);
+}
+.btn:active:not(:disabled) { transform: translateY(1px) scale(0.97); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn--primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+.btn--primary:hover:not(:disabled) { background: var(--color-accent-strong); }
+
+.btn--secondary {
+  background: var(--color-surface-2);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+.btn--secondary:hover:not(:disabled) { background: var(--color-surface-hover); }
+
+.btn--ghost {
+  background: transparent;
+  color: var(--color-accent-text);
+}
+.btn--ghost:hover:not(:disabled) { background: var(--color-accent-soft); }
+
+.btn--danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+.btn--danger:hover:not(:disabled) { background: var(--color-danger); color: var(--color-on-danger); }
+
+.btn--sm { min-height: 32px; padding: 0 12px; font-size: 0.8125rem; }
+.btn--icon { padding: 0; width: 40px; }
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--dur-page) var(--ease), color var(--dur-page) var(--ease), border-color var(--dur-page) var(--ease);
+}
+
+.input,
+textarea.input,
+select.input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  background: var(--color-bg-deep);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  transition: background-color var(--dur-page) var(--ease), color var(--dur-page) var(--ease),
+    border-color var(--dur-micro) var(--ease), box-shadow var(--dur-micro) var(--ease);
+}
+.input::placeholder { color: var(--color-text-muted); }
+.input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+.input--error { border-color: var(--color-danger); }
+
+/* Only genuinely editable fields show the text caret. Excludes checkboxes,
+   radios, file pickers and buttons so the caret never appears on a non-typing
+   control. */
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='button']):not([type='submit']):not([type='reset']),
+textarea,
+[contenteditable='true'] {
+  caret-color: auto;
+  cursor: text;
+  /* Re-enable selection inside fields (labels are user-select: none). */
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+label.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.875rem;
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.6;
+  border: 1px solid transparent;
+}
+.badge--success { background: var(--color-success-soft); color: var(--color-success); border-color: var(--color-success); }
+.badge--danger { background: var(--color-danger-soft); color: var(--color-danger); border-color: var(--color-danger); }
+.badge--accent { background: var(--color-accent-soft); color: var(--color-accent-text); border-color: var(--color-accent); }
+.badge--muted { background: var(--color-surface-muted); color: var(--color-text); border-color: var(--color-border-strong); }
+.badge--pulse { animation: badge-pulse 400ms var(--ease); }
+@keyframes badge-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+.text-muted { color: var(--color-text-muted); }
+.text-subtle { color: var(--color-text-subtle); }
+.text-success { color: var(--color-success); }
+.text-danger { color: var(--color-danger); }
+.text-accent { color: var(--color-accent-text); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.section-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.divider { height: 1px; background: var(--color-border); border: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

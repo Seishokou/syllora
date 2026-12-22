@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "esModuleInterop": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "rootDir": "..",
+    "outDir": "lib",
+    "sourceMap": true,
+    "strict": true,
+    "target": "ES2022"
+  },
+  "compileOnSave": true,
+  "include": [
+    "src",
+    "../server/app.ts",
+    "../server/advisorData.ts",
+    "../server/gemini.ts",
+    "../server/prompt.ts",
+    "../server/ocrSpace.ts",
+    "../server/rateLimit.ts",
+    "../server/rtdbConfig.ts",
+    "../server/staffGuard.ts",
+    "../shared/academic.ts",
+    "../shared/academicReviewCore.ts",
+    "../shared/advisor.ts",
+    "../shared/advisorContext.ts",
+    "../shared/advisorPrivacy.ts",
+    "../shared/courseCode.ts",
+    "../shared/curriculumCore.ts",
+    "../shared/domain.ts",
+    "../shared/policy.ts",
+    "../shared/standing.ts",
+    "../shared/studentAdvice.ts",
+    "../shared/wordLimit.ts"
+  ]
+}
